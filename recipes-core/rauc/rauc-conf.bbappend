@@ -7,7 +7,7 @@ SRC_URI += "file://system.conf \
 # Keyring that the DEVICE uses to verify bundles (public CA cert only!)
 RAUC_KEYRING_FILE = "ca.cert.pem"
 
-RAUC_CONFIG_DIR = "/etc/rauc"
+RAUC_CONFIG_DIR = "${nonarch_libdir}/rauc"
 
 # Install the custom bootloader backend script
 do_install:append() {
