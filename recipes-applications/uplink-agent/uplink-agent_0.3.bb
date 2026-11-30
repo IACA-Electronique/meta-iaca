@@ -10,7 +10,7 @@ UPLINK_AGENT_INSTALL_SERVICE ??= "0"
 
 # Git repository for the Rust source code
 SRC_URI = " \
-    git://gitlab.iaca-electronique.com/linux/uplink/uplink-agent.git;protocol=https;branch=dev;tag=${PV}-dev \
+    git://gitlab.iaca-electronique.com/linux/uplink/uplink-agent.git;protocol=https;branch=master;tag=${PV} \
     file://run.sh \
     file://config.env \
     file://uplink-agent.init \

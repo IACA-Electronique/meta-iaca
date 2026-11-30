@@ -14,14 +14,31 @@ NAME=uplink-agent
 WRAPPER=/usr/sbin/uplink-agent
 DAEMON=/usr/share/uplink-agent/uplink-agent
 PIDFILE=/var/run/$NAME.pid
+SUPERVISOR_PIDFILE=/var/run/$NAME-supervisor.pid
+
+supervise() {
+  while true; do
+    start-stop-daemon --start --make-pidfile --pidfile $PIDFILE --background --exec $WRAPPER
+    while [ -f $PIDFILE ] && kill -0 "$(cat $PIDFILE)" 2>/dev/null; do
+      sleep 5
+    done
+    echo "$NAME exited unexpectedly, restarting in 5 seconds..."
+    sleep 5
+  done
+}
 
 case "$1" in
   start)
     echo "Starting $NAME..."
-    start-stop-daemon --start --make-pidfile --pidfile $PIDFILE --background --exec $WRAPPER
+    supervise &
+    echo $! > $SUPERVISOR_PIDFILE
     ;;
   stop)
     echo "Stopping $NAME..."
+    if [ -f $SUPERVISOR_PIDFILE ]; then
+      kill "$(cat $SUPERVISOR_PIDFILE)" 2>/dev/null
+      rm -f $SUPERVISOR_PIDFILE
+    fi
     start-stop-daemon --stop --exec $DAEMON --pidfile $PIDFILE --retry 5
     rm -f $PIDFILE
     ;;
