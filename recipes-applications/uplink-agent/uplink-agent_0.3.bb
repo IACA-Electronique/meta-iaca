@@ -9,8 +9,9 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc35
 UPLINK_AGENT_INSTALL_SERVICE ??= "0"
 
 # OS identifier written into the installed .env file.
-# Override it in local.conf with: UPLINK_AGENT_OS_ID = "name:version"
-UPLINK_AGENT_OS_ID ??= "b0e1a2c3-3333-4a2b-8c3d-000000000003"
+# Override it in local.conf with: UPLINK_AGENT_OS_ID = "os_id"
+# By default, value is for OS "unknown:uknown".
+UPLINK_AGENT_OS_ID ??= "d465322f-f478-4917-b09f-b9fd6705638c"
 
 # Bearer token written into the installed .env file (secret).
 # Read from the environment at parse time (in the cooker, where os.environ is
