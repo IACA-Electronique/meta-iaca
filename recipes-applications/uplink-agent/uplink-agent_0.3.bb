@@ -12,6 +12,17 @@ UPLINK_AGENT_INSTALL_SERVICE ??= "0"
 # Override it in local.conf with: UPLINK_AGENT_OS_ID = "name:version"
 UPLINK_AGENT_OS_ID ??= "b0e1a2c3-3333-4a2b-8c3d-000000000003"
 
+# Bearer token written into the installed .env file (secret).
+# Read from the environment at parse time (in the cooker, where os.environ is
+# exactly the environment bitbake was started with). A value set in local.conf
+# takes precedence. The build fails with an explicit error if neither is set.
+python __anonymous () {
+    token = d.getVar('UPLINK_AGENT_TOKEN') or os.environ.get('UPLINK_AGENT_TOKEN', '').strip()
+    if not token:
+        bb.fatal('UPLINK_AGENT_TOKEN is not set. Export UPLINK_AGENT_TOKEN before running bitbake.')
+    d.setVar('UPLINK_AGENT_TOKEN', token)
+}
+
 # Git repository for the Rust source code
 SRC_URI = " \
     git://gitlab.iaca-electronique.com/linux/uplink/uplink-agent.git;protocol=https;branch=master;tag=${PV} \
@@ -40,6 +51,7 @@ do_install () {
     install -d ${D}${datadir}/${BPN}
     install -m 0644 ${UNPACKDIR}/config.env "${D}${datadir}/${BPN}/.env"
     sed -i 's/^OS_ID=.*/OS_ID=${UPLINK_AGENT_OS_ID}/' "${D}${datadir}/${BPN}/.env"
+    sed -i 's/^TOKEN=.*/TOKEN=${UPLINK_AGENT_TOKEN}/' "${D}${datadir}/${BPN}/.env"
     install -m 0755 ${B}/target/${CARGO_TARGET_SUBDIR}/uplink-agent "${D}${datadir}/${BPN}/uplink-agent"
 
     # Install SysVinit service script only if INIT_MANAGER is sysvinit
