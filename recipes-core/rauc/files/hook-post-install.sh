@@ -74,7 +74,7 @@ case "$1" in
             set_cmdline_slot /dev/mmcblk0p3 b || exit 13
         elif [ "$slot" = "b" ]; then
             set_cmdline_root /dev/mmcblk0p2 /dev/mmcblk0p4 || exit 11
-            set_cmdline_slot /dev/mmcblk0p4 a || exit 13
+            set_cmdline_slot /dev/mmcblk0p2 a || exit 13
         fi
 
         signal_install_done || exit 12

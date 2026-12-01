@@ -3,7 +3,7 @@ SUMMARY = "RAUC update bundle for iaca-os-image-minimal"
 # sources), which would otherwise trip the license-checksum QA check.
 LICENSE = "CLOSED"
 
-FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
+FILESEXTRAPATHS:prepend := "${THISDIR}/files:${THISDIR}/../rauc/files:"
 
 inherit bundle
 
@@ -27,12 +27,15 @@ RAUC_CERT_FILE ?= "${S}/development-1.cert.pem"
 RAUC_BUNDLE_FORMAT = "verity"
 
 # HOOKS
-# The hook executable is registered via [hooks] filename (mandatory when any
-# slot uses hooks). The hook itself must be a *slot* hook: in rauc 1.15 the
-# bundle-level [hooks] hooks= only supports 'install-check', while
-# [image.*] hooks= supports pre-install/install/post-install.
-# 'post-install' on the rootfs slot runs as 'slot-post-install' on the device
-# after the image has been written to the inactive slot.
+# 'post-install' on the rootfs slot ([image.*] hooks=) makes RAUC call
+# 'slot-post-install' on the device after the image has been written to the
+# inactive slot. RAUC validates the manifest at bundle creation time and
+# refuses to build ("Hooks used, but no hook 'filename' defined in [hooks]
+# section") when an image uses hooks but the bundle manifest has no [hooks]
+# filename, so the hook script is still shipped in the bundle.
+# The executable that actually runs on the device, however, is the one
+# installed by rauc-conf and registered in the device's system.conf via
+# [hooks] filename=/usr/lib/rauc/hook-post-install.sh.
 RAUC_BUNDLE_HOOKS[file] = "hook-post-install.sh"
 
 RAUC_SLOT_rootfs[hooks] = "post-install"
