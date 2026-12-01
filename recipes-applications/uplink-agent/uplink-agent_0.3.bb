@@ -8,6 +8,10 @@ LIC_FILES_CHKSUM = "file://${COMMON_LICENSE_DIR}/GPL-3.0-or-later;md5=1c76c4cc35
 # Enable it in local.conf with: UPLINK_AGENT_INSTALL_SERVICE = "1"
 UPLINK_AGENT_INSTALL_SERVICE ??= "0"
 
+# OS identifier written into the installed .env file.
+# Override it in local.conf with: UPLINK_AGENT_OS_ID = "name:version"
+UPLINK_AGENT_OS_ID ??= "b0e1a2c3-3333-4a2b-8c3d-000000000003"
+
 # Git repository for the Rust source code
 SRC_URI = " \
     git://gitlab.iaca-electronique.com/linux/uplink/uplink-agent.git;protocol=https;branch=master;tag=${PV} \
@@ -35,6 +39,7 @@ do_install () {
 
     install -d ${D}${datadir}/${BPN}
     install -m 0644 ${UNPACKDIR}/config.env "${D}${datadir}/${BPN}/.env"
+    sed -i 's/^OS_ID=.*/OS_ID=${UPLINK_AGENT_OS_ID}/' "${D}${datadir}/${BPN}/.env"
     install -m 0755 ${B}/target/${CARGO_TARGET_SUBDIR}/uplink-agent "${D}${datadir}/${BPN}/uplink-agent"
 
     # Install SysVinit service script only if INIT_MANAGER is sysvinit
