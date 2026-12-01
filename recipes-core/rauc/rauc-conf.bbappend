@@ -1,5 +1,15 @@
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
 
+# Production CA cert: set IACA_RAUC_CA_DIR to a directory containing ca.cert.pem
+# to override the development CA shipped in this layer (same filename, so
+# system.conf keeps pointing at /usr/lib/rauc/ca.cert.pem).
+python () {
+    import os
+    ca_dir = os.environ.get('IACA_RAUC_CA_DIR')
+    if ca_dir:
+        d.prependVar('FILESEXTRAPATHS', ca_dir + ':')
+}
+
 SRC_URI += "file://system.conf \
             file://ca.cert.pem \
             file://rauc-bootselect.sh \

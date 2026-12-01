@@ -19,9 +19,22 @@ RAUC_SLOT_rootfs = "iaca-os-image-minimal"
 RAUC_SLOT_rootfs[fstype] = "ext4"
 RAUC_SLOT_rootfs[rename] = "rootfs.ext4"
 
-# Development signing key (NEVER use these in production)
-RAUC_KEY_FILE ?= "${S}/development-1.key.pem"
-RAUC_CERT_FILE ?= "${S}/development-1.cert.pem"
+# Signing key/cert. For production builds, point the environment at the real
+# key material (absolute paths, kept outside the repo):
+#   IACA_RAUC_SIGN_KEY=/secure/keys/prod.key.pem \
+#   IACA_RAUC_SIGN_CERT=/secure/keys/prod.cert.pem \
+#   IACA_RAUC_PRODUCTION=1 bitbake iaca-os-image-minimal-bundle
+# Defaults to the development key (NEVER use these in production).
+RAUC_KEY_FILE ?= "${@os.environ.get('IACA_RAUC_SIGN_KEY', '${S}/development-1.key.pem')}"
+RAUC_CERT_FILE ?= "${@os.environ.get('IACA_RAUC_SIGN_CERT', '${S}/development-1.cert.pem')}"
+
+# Fail a production build if the development signing key is still in use.
+python __anonymous () {
+    import os
+    if os.environ.get('IACA_RAUC_PRODUCTION'):
+        if 'development-1' in (d.getVar('RAUC_KEY_FILE') or ''):
+            bb.fatal('IACA_RAUC_PRODUCTION is set but the development signing key is still in use')
+}
 
 # Use the verity bundle format (silences the 'plain' default warning)
 RAUC_BUNDLE_FORMAT = "verity"
